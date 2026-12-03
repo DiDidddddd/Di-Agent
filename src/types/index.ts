@@ -31,17 +31,59 @@ export interface AssistantMessage {
   content: string | ContentBlock[];
 }
 
-export interface StreamTextEvent {}
+export type Message = UserMessage | AssistantMessage;
 
-export interface StreamToolUseStartEvent {}
+export interface StreamRequestParams {
+  model?: string;
+  maxTokens?: number;
+  system?: string;
+  messages: Message[];
+}
 
-export interface StreamToolUseInputEvent {}
+export type Role = "user" | "assistant";
 
-export interface StreamMessageStartEvent {}
+export interface StreamResult {
+  assistantMessage: { role: Role; content: ContentBlock[] };
+  usage: Usage;
+  stopReason: string;
+}
 
-export interface StreamMessageDoneEvent {}
+export interface Usage {
+  input_tokens: number;
+  output_tokens: number;
+}
 
-export interface StreamErrorEvent {}
+export interface StreamTextEvent {
+  type: "text";
+  text: string; 
+}
+
+export interface StreamToolUseStartEvent {
+  type: "tool_use_start";
+  id: string;
+  name: string;
+}
+
+export interface StreamToolUseInputEvent {
+  type: "tool_use_input";
+  partialJson: string;
+}
+
+export interface StreamMessageStartEvent {
+  type: "message_start";
+  messageId: string;
+}
+
+export interface StreamMessageDoneEvent {
+  type: "message_done";
+  stopReason: string;
+  usage: Usage;
+}
+
+export interface StreamErrorEvent {
+  type: "error";
+  error: { message: string; code?: number }
+}
 
 export type StreamEvent =
   | StreamTextEvent // 文字增量

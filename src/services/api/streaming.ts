@@ -1,3 +1,6 @@
+import { ContentBlock, StreamEvent, Usage, TextBlock, StreamRequestParams, StreamResult } from "../../types/index.js";
+import { getAnthropicClient, DEFAULT_MAX_TOKENS, DEFAULT_MODEL } from "./client.js";
+
 export async function* streamMessage(
   params: StreamRequestParams,
 ): AsyncGenerator<StreamEvent, StreamResult> {
@@ -6,7 +9,7 @@ export async function* streamMessage(
   const stream = client.messages.stream({
     model: params.model ?? DEFAULT_MODEL,
     max_tokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-    messages: params.messages,
+    messages: params.messages as Parameters<typeof client.messages.stream>[0]["messages"],
     stream: true,
     ...(params.system && { system: params.system }),
   });
@@ -18,10 +21,10 @@ export async function* streamMessage(
  
   for await (const event of stream) {
     switch (event.type) {
-      case "message_start":
+      case "message_start": // 使用模型的原始事件字段
         usage.input_tokens = event.message.usage.input_tokens;
-        yield { type: "message_start", messageId: event.message.id };
-        break;
+        yield { type: "message_start", messageId: event.message.id }; // adapter 翻译成自己定义的事件类型
+        break; // switch里面只跳出switch，不会跳出for循环
  
       case "content_block_start":
         if (event.content_block.type === "text") {
